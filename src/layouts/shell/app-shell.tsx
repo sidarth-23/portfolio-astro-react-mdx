@@ -34,7 +34,7 @@ export function AppShell({
           avatarSrcSet={avatarSrcSet}
           locale={locale}
         />
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <SiteHeader
             currentPath={currentPath}
             pageTitle={pageTitle}

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { renderReact } from "@/test/utils"
 
+import { AppShell } from "./app-shell"
 import { Breadcrumbs } from "./site-header"
 
 describe("Breadcrumbs", () => {
@@ -60,5 +61,19 @@ describe("Breadcrumbs", () => {
         name: "The Beautiful, Over-Engineered Portfolio I Walked Away From",
       })
     ).toBeInTheDocument()
+  })
+})
+
+describe("AppShell", () => {
+  it("allows the inset content to shrink beside the sidebar", () => {
+    const { container } = renderReact(
+      <AppShell currentPath="/en" avatarSrc="/avatar.jpg" pageTitle="Home">
+        <div />
+      </AppShell>
+    )
+
+    expect(container.querySelector('[data-slot="sidebar-inset"]')).toHaveClass(
+      "min-w-0"
+    )
   })
 })

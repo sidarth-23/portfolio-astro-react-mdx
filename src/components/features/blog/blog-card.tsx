@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/react"
 import type { Locale } from "@/i18n/config"
 import type { BlogListingItem } from "@/lib/api/listing-api"
-import { formatShortDate } from "@/lib/content"
+import { formatShortDate } from "@/lib/content/date-formatting"
 
 interface BlogCardProps {
   item: BlogListingItem
