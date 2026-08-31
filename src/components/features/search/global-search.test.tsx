@@ -7,6 +7,11 @@ import { renderReact } from "@/test/utils"
 
 import { GlobalSearch } from "./global-search"
 
+const mockQuery = vi.hoisted(() => vi.fn())
+vi.mock("astro:actions", () => ({
+  actions: { search: { query: mockQuery } },
+}))
+
 const results: SearchResult[] = [
   {
     id: "blog-hello-world-deployment",
@@ -35,13 +40,8 @@ const results: SearchResult[] = [
 ]
 
 function stubFetch() {
-  const fetchMock = vi.fn(
-    async () =>
-      new Response(JSON.stringify({ results }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      })
-  )
+  const fetchMock = vi.fn()
+  mockQuery.mockResolvedValue({ data: { results } })
   vi.stubGlobal("fetch", fetchMock)
   return fetchMock
 }
@@ -53,8 +53,7 @@ describe("GlobalSearch", () => {
   })
 
   it("opens via the trigger button and renders grouped results", async () => {
-    const fetchMock = stubFetch()
-
+    stubFetch()
     renderReact(<GlobalSearch locale="en" />)
 
     await userEvent.click(screen.getByRole("button", { name: "Search" }))
@@ -69,10 +68,11 @@ describe("GlobalSearch", () => {
     expect(
       screen.getByText("Profile", { selector: "[cmdk-group-heading]" })
     ).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/en/api/search.json?q=deployment&limit=12",
-      expect.any(Object)
-    )
+    expect(mockQuery).toHaveBeenCalledWith({
+      locale: "en",
+      query: "deployment",
+      limit: 12,
+    })
   })
 
   it("highlights matched ranges with mark elements", async () => {

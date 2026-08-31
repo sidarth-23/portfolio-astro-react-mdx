@@ -7,9 +7,20 @@ import type { BlogListingItem, ListingResponse } from "@/lib/api/listing-api"
 
 import { useListingQuery } from "./use-listing-query"
 
-// Mock fetch
-const mockFetch = vi.fn()
-global.fetch = mockFetch
+const { mockFetch } = vi.hoisted(() => ({
+  mockFetch: vi.fn(),
+}))
+vi.mock("astro:actions", () => ({
+  actions: {
+    listing: {
+      getBlog: async (...args: unknown[]) => {
+        const response = (await mockFetch(...args)) as Response
+        if (!response.ok) throw new Error(`Failed to fetch: ${response.status}`)
+        return { data: await response.json() }
+      },
+    },
+  },
+}))
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -72,7 +83,6 @@ describe("useListingQuery", () => {
     const { result } = renderHook(
       () =>
         useListingQuery<BlogListingItem>({
-          endpoint: "/api/blog.json",
           locale: "en",
           initialData,
         }),
@@ -93,7 +103,6 @@ describe("useListingQuery", () => {
     const { result } = renderHook(
       () =>
         useListingQuery<BlogListingItem>({
-          endpoint: "/api/blog.json",
           locale: "en",
         }),
       { wrapper: createWrapper() }
@@ -106,9 +115,17 @@ describe("useListingQuery", () => {
     })
 
     expect(result.current.allItems).toHaveLength(12)
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/blog.json")
-    )
+    expect(mockFetch).toHaveBeenCalledWith({
+      locale: "en",
+      search: "",
+      tags: [],
+      categories: [],
+      sort: null,
+      from: null,
+      to: null,
+      page: 1,
+      limit: 12,
+    })
   })
 
   it("includes search params in API request", async () => {
@@ -121,7 +138,6 @@ describe("useListingQuery", () => {
     renderHook(
       () =>
         useListingQuery<BlogListingItem>({
-          endpoint: "/api/blog.json",
           locale: "en",
           search: "astro",
           tags: ["react", "typescript"],
@@ -132,18 +148,20 @@ describe("useListingQuery", () => {
         }),
       { wrapper: createWrapper() }
     )
-
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalled()
     })
-
-    const callUrl = vi.mocked(fetch).mock.calls[0][0] as string
-    expect(callUrl).toContain("search=astro")
-    expect(callUrl).toContain("tags=react%2Ctypescript")
-    expect(callUrl).toContain("categories=Frontend")
-    expect(callUrl).toContain("sort=date-desc")
-    expect(callUrl).toContain("from=2024-01-01")
-    expect(callUrl).toContain("to=2024-12-31")
+    expect(mockFetch).toHaveBeenCalledWith({
+      locale: "en",
+      search: "astro",
+      tags: ["react", "typescript"],
+      categories: ["Frontend"],
+      sort: "date-desc",
+      from: "2024-01-01",
+      to: "2024-12-31",
+      page: 1,
+      limit: 12,
+    })
   })
 
   it("fetches next page on scroll", async () => {
@@ -158,7 +176,6 @@ describe("useListingQuery", () => {
     const { result } = renderHook(
       () =>
         useListingQuery<BlogListingItem>({
-          endpoint: "/api/blog.json",
           locale: "en",
           initialData,
         }),
@@ -200,7 +217,9 @@ describe("useListingQuery", () => {
     })
 
     expect(result.current.allItems).toHaveLength(24)
-    expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining("page=2"))
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 2, locale: "en" })
+    )
   })
 
   it("stops fetching when no more pages", async () => {
@@ -209,7 +228,6 @@ describe("useListingQuery", () => {
     const { result } = renderHook(
       () =>
         useListingQuery<BlogListingItem>({
-          endpoint: "/api/blog.json",
           locale: "en",
           initialData,
         }),
@@ -225,7 +243,6 @@ describe("useListingQuery", () => {
     const { result } = renderHook(
       () =>
         useListingQuery<BlogListingItem>({
-          endpoint: "/api/blog.json",
           locale: "en",
         }),
       { wrapper: createWrapper() }
@@ -240,7 +257,7 @@ describe("useListingQuery", () => {
 
   it("refetches when filters change", async () => {
     const mockResponse = createMockListingResponse(1)
-    vi.mocked(fetch).mockResolvedValue({
+    mockFetch.mockResolvedValue({
       ok: true,
       json: async () => mockResponse,
     } as Response)
@@ -248,7 +265,6 @@ describe("useListingQuery", () => {
     const { result, rerender } = renderHook(
       ({ search }) =>
         useListingQuery<BlogListingItem>({
-          endpoint: "/api/blog.json",
           locale: "en",
           search,
         }),
@@ -270,8 +286,9 @@ describe("useListingQuery", () => {
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledTimes(2)
     })
-
-    const lastCall = vi.mocked(fetch).mock.calls[1][0] as string
-    expect(lastCall).toContain("search=astro")
+    expect(mockFetch).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ search: "astro" })
+    )
   })
 })

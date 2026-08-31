@@ -2,8 +2,8 @@ import { getImage } from "astro:assets"
 import { getCollection } from "astro:content"
 
 import { locales, type Locale } from "@/i18n/config"
+import type { BlogListingItem, ListingImage } from "@/lib/contracts"
 
-import type { BlogListingItem, ListingImage } from "./listing-api"
 import type { ImageMetadata } from "astro"
 
 export interface ListingData {

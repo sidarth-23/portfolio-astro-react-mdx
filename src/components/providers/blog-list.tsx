@@ -23,7 +23,6 @@ export function BlogListWithProvider({
 }: BlogListWithProviderProps) {
   return (
     <ItemListWithProvider<BlogListingItem>
-      endpoint={`/${locale}/api/blog.json`}
       locale={locale}
       tags={tags}
       categories={categories}

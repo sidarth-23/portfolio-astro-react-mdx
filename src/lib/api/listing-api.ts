@@ -1,31 +1,14 @@
 import type { Locale } from "@/i18n/config"
+import type { BlogListingItem } from "@/lib/contracts"
 import { searchBlogSlugs } from "@/lib/search/listing-search"
 
 import { getListingData } from "./listing-data"
 
 import type { ListingSort } from "./listing-query"
 
-export interface ListingImage {
-  src: string
-  srcSet: string
-  sizes: string
-  width: number
-  height: number
-  alt: string
-}
+export type { BlogListingItem, ListingImage } from "@/lib/contracts"
 
-export interface BlogListingItem {
-  slug: string
-  title: string
-  description: string
-  date: string
-  updatedDate?: string
-  category?: string
-  tags: string[]
-  coverImage: ListingImage
-}
-
-export interface ListingResponse<T> {
+export type ListingResponse<T extends BlogListingItem = BlogListingItem> = {
   items: T[]
   hasMore: boolean
   total: number

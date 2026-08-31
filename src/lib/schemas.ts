@@ -1,5 +1,7 @@
 import { z } from "astro/zod"
 
+import { locales } from "@/i18n/config"
+
 export const slugSchema = z
   .string()
   .min(1)
@@ -52,4 +54,18 @@ export const profileFrontmatterSchema = z.object({
   focus: z.array(z.string().min(1)).min(1),
   skills: z.array(profileSkillGroupSchema).min(1),
   certifications: z.array(profileCertificationSchema).min(1),
+})
+export const blogFrontmatterSchema = z.object({
+  title: z.string().min(1).max(120),
+  description: z.string().min(1).max(500),
+  date: dateSchema,
+  updatedDate: dateSchema.optional(),
+  draft: z.boolean().default(false),
+  featured: z.boolean().default(false),
+  links: z.array(linkSchema).default([]),
+  tags: z.array(tagSchema).default([]),
+  category: z.string().min(1).optional(),
+  series: z.string().optional(),
+  seo: seoSchema,
+  locale: z.enum(locales).default("en"),
 })

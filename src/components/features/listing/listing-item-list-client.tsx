@@ -13,7 +13,6 @@ import type { ListingFilterState } from "@/lib/api/listing-query"
 import { mergeListingFilters } from "@/lib/api/listing-query"
 
 interface ItemListClientProps<T extends BlogListingItem> {
-  endpoint: string
   locale: Locale
   tags: string[]
   categories: string[]
@@ -32,7 +31,6 @@ const itemVariants = {
 }
 
 export function ItemListClient<T extends BlogListingItem>({
-  endpoint,
   locale,
   tags,
   categories,
@@ -63,7 +61,6 @@ export function ItemListClient<T extends BlogListingItem>({
     isPending,
     isFetching,
   } = useListingQuery<T>({
-    endpoint,
     locale,
     tags: filters.tags,
     categories: filters.categories,

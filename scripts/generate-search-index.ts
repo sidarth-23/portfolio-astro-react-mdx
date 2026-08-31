@@ -6,12 +6,12 @@ import matter from "gray-matter"
 import { pageSeo } from "../src/content/content"
 import { locales, type Locale } from "../src/i18n/config"
 import { extractMarkdownSections } from "../src/lib/markdown/extract"
+import {
+  blogFrontmatterSchema,
+  profileFrontmatterSchema,
+} from "../src/lib/schemas"
 import { buildSearchExports } from "../src/lib/search/exports"
 
-import type {
-  ProfileSkillGroup,
-  ProfileCertification,
-} from "../src/content/content.types"
 import type {
   SearchBlogPostInput,
   SearchCorpusInput,
@@ -51,19 +51,25 @@ async function readBlogPosts(locale: Locale): Promise<SearchBlogPostInput[]> {
     files.map(async (file) => {
       const raw = await readFile(file, "utf-8")
       const { data, content } = matter(raw)
+      const parsed = blogFrontmatterSchema.safeParse(data)
+      if (!parsed.success) {
+        throw new Error(
+          `Invalid blog frontmatter in ${file}: ${JSON.stringify(parsed.error.issues)}`
+        )
+      }
 
-      if (data.draft) return null
+      if (parsed.data.draft) return null
 
       const post: SearchBlogPostInput = {
         slug: path.basename(file, ".mdx"),
-        title: String(data.title ?? ""),
-        description: String(data.description ?? ""),
-        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+        title: parsed.data.title,
+        description: parsed.data.description,
+        tags: parsed.data.tags,
         body: content,
       }
 
-      if (data.category) {
-        post.category = String(data.category)
+      if (parsed.data.category) {
+        post.category = parsed.data.category
       }
 
       return post
@@ -72,30 +78,26 @@ async function readBlogPosts(locale: Locale): Promise<SearchBlogPostInput[]> {
 
   return posts.filter((post): post is SearchBlogPostInput => post !== null)
 }
-
 async function readProfile(locale: Locale): Promise<{
   profile: SearchProfileInput
   profileSections: SearchProfileSection[]
 }> {
   const dir = path.resolve(process.cwd(), "src/content/profile")
-  const raw = await readFile(path.join(dir, `${locale}.mdx`), "utf-8").catch(
-    () => readFile(path.join(dir, "en.mdx"), "utf-8")
-  )
+  const requestedFile = path.join(dir, `${locale}.mdx`)
+  const file = await readFile(requestedFile, "utf-8")
+    .then(() => requestedFile)
+    .catch(() => path.join(dir, "en.mdx"))
+  const raw = await readFile(file, "utf-8")
   const { data, content } = matter(raw)
+  const parsed = profileFrontmatterSchema.safeParse(data)
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid profile frontmatter in ${file}: ${JSON.stringify(parsed.error.issues)}`
+    )
+  }
 
   return {
-    profile: {
-      name: String(data.name ?? ""),
-      role: String(data.role ?? ""),
-      tagline: String(data.tagline ?? ""),
-      focus: Array.isArray(data.focus) ? data.focus.map(String) : [],
-      skills: (Array.isArray(data.skills)
-        ? data.skills
-        : []) as ProfileSkillGroup[],
-      certifications: (Array.isArray(data.certifications)
-        ? data.certifications
-        : []) as ProfileCertification[],
-    },
+    profile: parsed.data,
     profileSections: extractMarkdownSections(content),
   }
 }

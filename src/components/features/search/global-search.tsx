@@ -2,6 +2,7 @@
 
 import { Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { actions } from "astro:actions"
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
 import {
@@ -21,7 +22,8 @@ import {
 } from "@/components/ui/react"
 import type { Locale } from "@/i18n/config"
 import { t } from "@/i18n/ui"
-import type { SearchResult, SearchScope } from "@/lib/search/search"
+import type { SearchResult } from "@/lib/contracts"
+import type { SearchScope } from "@/lib/search/search"
 
 import { HighlightedText } from "./highlighted-text"
 
@@ -32,11 +34,6 @@ interface GlobalSearchProps {
 const MIN_QUERY_LENGTH = 2
 const RESULT_LIMIT = 12
 const DEBOUNCE_MS = 220
-
-function buildSearchUrl(locale: Locale, query: string): string {
-  const params = new URLSearchParams({ q: query, limit: String(RESULT_LIMIT) })
-  return `/${locale}/api/search.json?${params.toString()}`
-}
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -148,7 +145,6 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
     () => setOpen((current) => !current),
     () => setOpen(true)
   )
-
   useEffect(() => {
     if (!open || trimmedQuery.length < MIN_QUERY_LENGTH) return
 
@@ -158,15 +154,14 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
       setError(null)
 
       try {
-        const response = await fetch(buildSearchUrl(locale, trimmedQuery), {
-          signal: controller.signal,
+        const result = await actions.search.query({
+          locale,
+          query: trimmedQuery,
+          limit: RESULT_LIMIT,
         })
-        if (!response.ok) {
-          throw new Error(t(locale, "search.error"))
-        }
-
-        const data = (await response.json()) as { results: SearchResult[] }
-        setResults(data.results)
+        if (controller.signal.aborted) return
+        if (result.error) throw new Error(result.error.message)
+        setResults(result.data.results)
       } catch (err) {
         if (controller.signal.aborted) return
         setError(err instanceof Error ? err.message : t(locale, "search.error"))

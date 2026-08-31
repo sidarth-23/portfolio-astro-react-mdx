@@ -9,7 +9,6 @@ import type { ListingFilterState } from "@/lib/api/listing-query"
 import type { ComponentType } from "react"
 
 interface ItemListWithProviderProps<T extends BlogListingItem> {
-  endpoint: string
   locale: Locale
   tags: string[]
   categories: string[]
@@ -21,7 +20,6 @@ interface ItemListWithProviderProps<T extends BlogListingItem> {
   getItemKey: (item: T) => string
 }
 export function ItemListWithProvider<T extends BlogListingItem>({
-  endpoint,
   locale,
   tags,
   categories,
@@ -35,7 +33,6 @@ export function ItemListWithProvider<T extends BlogListingItem>({
   return (
     <QueryProvider>
       <ItemListClient<T>
-        endpoint={endpoint}
         locale={locale}
         tags={tags}
         categories={categories}

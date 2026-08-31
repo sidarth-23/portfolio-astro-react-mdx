@@ -1,27 +1,19 @@
 "use client"
 
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
+import { actions } from "astro:actions"
 import { useEffect, useRef } from "react"
 
-import type { ListingResponse, BlogListingItem } from "@/lib/api/listing-api"
-import { serializeListingRequest } from "@/lib/api/listing-query"
-import type { ListingSort } from "@/lib/api/listing-query"
+import type { BlogListingItem, ListingResponse } from "@/lib/api/listing-api"
+import type { BlogListingInput } from "@/lib/contracts"
 
-interface UseListingQueryOptions {
-  endpoint: string
-  locale: string
-  search?: string
-  tags?: string[]
-  categories?: string[]
-  sort?: ListingSort | null
-  from?: string | null
-  to?: string | null
-  initialData?: ListingResponse<BlogListingItem>
-  limit?: number
-}
+type UseListingQueryOptions = Pick<BlogListingInput, "locale"> &
+  Partial<Omit<BlogListingInput, "locale" | "page" | "limit">> & {
+    initialData?: ListingResponse<BlogListingItem>
+    limit?: number
+  }
 
 export function useListingQuery<T extends BlogListingItem>({
-  endpoint,
   locale,
   search,
   tags,
@@ -35,7 +27,6 @@ export function useListingQuery<T extends BlogListingItem>({
   const query = useInfiniteQuery<ListingResponse<T>>({
     queryKey: [
       "listing",
-      endpoint,
       locale,
       search,
       tags,
@@ -46,33 +37,25 @@ export function useListingQuery<T extends BlogListingItem>({
       limit,
     ],
     queryFn: async ({ pageParam = 1 }) => {
-      const page = typeof pageParam === "number" ? pageParam : 1
-      const queryString = serializeListingRequest({
+      const result = await actions.listing.getBlog({
+        locale,
         search: search ?? "",
         tags: tags ?? [],
         categories: categories ?? [],
         sort: sort ?? null,
         from: from ?? null,
         to: to ?? null,
-        page,
+        page: typeof pageParam === "number" ? pageParam : 1,
         limit,
       })
-      const response = await fetch(`${endpoint}?${queryString}`)
-      if (!response.ok) {
-        throw new Error(`Failed to fetch: ${response.status}`)
-      }
-      return response.json()
+      if (result.error) throw new Error(result.error.message)
+      return result.data as ListingResponse<T>
     },
-    getNextPageParam: (lastPage) => {
-      if (!lastPage.hasMore) return undefined
-      return lastPage.page + 1
-    },
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.page + 1 : undefined,
     initialPageParam: 1,
     initialData: initialData
-      ? {
-          pages: [initialData as ListingResponse<T>],
-          pageParams: [1],
-        }
+      ? { pages: [initialData as ListingResponse<T>], pageParams: [1] }
       : undefined,
     placeholderData: (previousData) => previousData,
   })
@@ -113,7 +96,6 @@ export function usePrefetchListing(options: UseListingQueryOptions) {
 
   useEffect(() => {
     const {
-      endpoint,
       locale,
       search,
       tags,
@@ -127,7 +109,6 @@ export function usePrefetchListing(options: UseListingQueryOptions) {
     queryClient.prefetchInfiniteQuery({
       queryKey: [
         "listing",
-        endpoint,
         locale,
         search,
         tags,
@@ -138,27 +119,22 @@ export function usePrefetchListing(options: UseListingQueryOptions) {
         limit,
       ],
       queryFn: async ({ pageParam = 1 }) => {
-        const page = typeof pageParam === "number" ? pageParam : 1
-        const queryString = serializeListingRequest({
+        const result = await actions.listing.getBlog({
+          locale,
           search: search ?? "",
           tags: tags ?? [],
           categories: categories ?? [],
           sort: sort ?? null,
           from: from ?? null,
           to: to ?? null,
-          page,
+          page: typeof pageParam === "number" ? pageParam : 1,
           limit,
         })
-        const response = await fetch(`${endpoint}?${queryString}`)
-        if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`)
-        }
-        return response.json()
+        if (result.error) throw new Error(result.error.message)
+        return result.data
       },
-      getNextPageParam: (lastPage: ListingResponse<BlogListingItem>) => {
-        if (!lastPage.hasMore) return undefined
-        return lastPage.page + 1
-      },
+      getNextPageParam: (lastPage: ListingResponse<BlogListingItem>) =>
+        lastPage.hasMore ? lastPage.page + 1 : undefined,
       initialPageParam: 1,
     })
   }, [queryClient, options])
