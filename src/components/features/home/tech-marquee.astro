@@ -27,9 +27,11 @@ const items = profile.data.skills.flatMap((group) => group.items)
   </h2>
   <div
     class="group relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+    data-marquee
   >
     <div
-      class="flex w-max animate-marquee items-center gap-12 pr-12 group-hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0"
+      class="animate-marquee flex w-max items-center gap-12 pr-12 motion-reduce:w-full motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0"
+      data-marquee-track
     >
       {
         [false, true].map((isDuplicate) => (
@@ -54,3 +56,9 @@ const items = profile.data.skills.flatMap((group) => group.items)
     </div>
   </div>
 </section>
+
+<script>
+  import { setupMarquees } from "@/lib/marquee"
+
+  setupMarquees()
+</script>
