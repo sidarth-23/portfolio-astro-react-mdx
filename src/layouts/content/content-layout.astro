@@ -24,12 +24,20 @@ const hasToc = Astro.slots.has("toc")
     transition:animate="fade"
   >
     <div
-      class={hasToc ? "grid grid-cols-1 gap-12 xl:grid-cols-[1fr_280px]" : ""}
+      class={hasToc
+        ? "grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_280px]"
+        : ""}
     >
-      <div>
+      <div class="min-w-0">
         <slot />
       </div>
-      {hasToc && <slot name="toc" />}
+      {
+        hasToc && (
+          <div class="min-w-0">
+            <slot name="toc" />
+          </div>
+        )
+      }
     </div>
   </div>
 </Layout>

@@ -62,4 +62,24 @@ test.describe("Desktop TOC scrollspy", () => {
       })
       .toBe(true)
   })
+
+  test("keeps the article and desktop TOC inside the viewport", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/en/blog/the-beautiful-overengineered-portfolio-i-walked-away-from"
+    )
+
+    const dimensions = await page.evaluate(() => {
+      const toc = document.querySelector<HTMLElement>("[data-toc='desktop']")
+      return {
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        tocRight: toc?.getBoundingClientRect().right ?? 0,
+      }
+    })
+
+    expect(dimensions.documentWidth).toBe(dimensions.viewportWidth)
+    expect(dimensions.tocRight).toBeLessThanOrEqual(dimensions.viewportWidth)
+  })
 })
