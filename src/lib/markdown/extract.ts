@@ -43,9 +43,12 @@ export function markdownToText(
   return normalizeWhitespace(tree.children.map(nodeToText).join(" "))
 }
 
-export function extractMarkdownSections(
-  body: string
-): Array<{ title: string; content: string }> {
+export interface MarkdownSection {
+  title: string
+  content: string
+}
+
+export function extractMarkdownSections(body: string): MarkdownSection[] {
   const tree = parseMarkdown(body)
   const sections: Array<{ title: string; content: string }> = []
   let title: string | null = null

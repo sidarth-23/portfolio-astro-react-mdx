@@ -1,9 +1,20 @@
 import Search from "flexsearch"
 
+import type { SearchResult, SearchScope } from "@/lib/contracts"
+
 import { createSnippet, findMatchRanges, normalizeForMatch } from "./snippet"
 
-import type { SearchDocument, SearchResult, SearchScope } from "./search"
+import type { SearchDocument } from "./search"
 import type { Document } from "flexsearch"
+
+export const SEARCH_INDEX_FIELDS = [
+  "title",
+  "sectionTitle",
+  "tagsText",
+  "content",
+] as const
+
+export type SearchIndexField = (typeof SEARCH_INDEX_FIELDS)[number]
 
 export type SearchIndexExport = Record<string, string>
 
@@ -44,7 +55,7 @@ export type IndexedSearchDocument = {
   [key: string]: string | number
 }
 
-const FIELD_BOOSTS: Record<string, number> = {
+const FIELD_BOOSTS: Record<SearchIndexField, number> = {
   title: 40,
   sectionTitle: 30,
   tagsText: 20,
@@ -169,7 +180,7 @@ export async function searchSearchEngine(
 
     const fields = hit.field ?? []
     const fieldScore = fields.reduce(
-      (sum, field) => sum + (FIELD_BOOSTS[field] ?? 0),
+      (sum, field) => sum + (FIELD_BOOSTS[field as SearchIndexField] ?? 0),
       0
     )
 

@@ -12,6 +12,7 @@ import {
   sidebarNavigationContent,
   sidebarProfileContent,
 } from "@/content/content"
+import type { SidebarProfileContent } from "@/content/content.types"
 import type { Locale } from "@/i18n/config"
 import { t } from "@/i18n/ui"
 
@@ -31,15 +32,8 @@ export interface SocialLink {
   isExternal: boolean
 }
 
-export interface ProfileInfo {
-  name: string
-  title: string
-  avatar: string
-  fallback: string
-}
-
 export interface SidebarContent {
-  profile: ProfileInfo
+  profile: SidebarProfileContent
   navigation: NavigationItem[]
   secondary: NavigationItem[]
   social: SocialLink[]

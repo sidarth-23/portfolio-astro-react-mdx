@@ -1,9 +1,10 @@
 import { pageSeo } from "@/content/content"
-import type { PageSeoConfig } from "@/content/content.types"
+import type { PageSeoConfig, PageSeoKey } from "@/content/content.types"
+import type { Locale } from "@/i18n/config"
 
 export function getPageSeo(
-  page: string,
-  locale: string
+  page: PageSeoKey,
+  locale: Locale
 ): { title: string; description: string } {
   const config = pageSeo as PageSeoConfig
   const pageConfig = config[page as keyof PageSeoConfig]
@@ -18,21 +19,22 @@ export function getPageSeo(
 }
 
 export function getAllPageSeoEntries(): Array<{
-  page: string
-  locale: string
+  page: PageSeoKey
+  locale: Locale
   title: string
   description: string
 }> {
   const config = pageSeo as PageSeoConfig
   const entries: Array<{
-    page: string
-    locale: string
+    page: PageSeoKey
+    locale: Locale
     title: string
     description: string
   }> = []
 
-  for (const [page, locales] of Object.entries(config)) {
-    for (const [locale, data] of Object.entries(locales)) {
+  for (const page of Object.keys(config) as PageSeoKey[]) {
+    for (const locale of Object.keys(config[page]) as Locale[]) {
+      const data = config[page][locale]
       entries.push({
         page,
         locale,

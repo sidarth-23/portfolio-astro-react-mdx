@@ -28,19 +28,17 @@ export const profileSkillIconSchema = z.object({
   name: z.string().min(1),
 })
 
-const profileSkillGroupSchema = z.object({
-  title: z.string().min(1),
-  items: z
-    .array(
-      z.object({
-        label: z.string().min(1),
-        icon: profileSkillIconSchema,
-      })
-    )
-    .min(1),
+export const profileSkillItemSchema = z.object({
+  label: z.string().min(1),
+  icon: profileSkillIconSchema,
 })
 
-const profileCertificationSchema = z.object({
+export const profileSkillGroupSchema = z.object({
+  title: z.string().min(1),
+  items: z.array(profileSkillItemSchema).min(1),
+})
+
+export const profileCertificationSchema = z.object({
   title: z.string().min(1),
   url: z.url(),
 })
@@ -69,3 +67,13 @@ export const blogFrontmatterSchema = z.object({
   seo: seoSchema,
   locale: z.enum(locales).default("en"),
 })
+export type ProfileSkillIcon = z.infer<typeof profileSkillIconSchema>
+export type ProfileSkillIconSource = ProfileSkillIcon["source"]
+export type ProfileSkillItem = z.infer<typeof profileSkillItemSchema>
+export type ProfileSkillGroup = z.infer<typeof profileSkillGroupSchema>
+export type ProfileCertification = z.infer<typeof profileCertificationSchema>
+export type ProfileFrontmatter = z.infer<typeof profileFrontmatterSchema>
+export type BlogFrontmatter = z.infer<typeof blogFrontmatterSchema>
+export type PostLink = z.infer<typeof linkSchema>
+export type Tag = z.infer<typeof tagSchema>
+export type SeoMetadata = z.infer<typeof seoSchema>

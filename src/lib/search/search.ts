@@ -1,17 +1,13 @@
-import type {
-  ProfileSkillGroup,
-  ProfileCertification,
-} from "@/content/content.types"
 import type { Locale } from "@/i18n/config"
+import type { SearchScope } from "@/lib/contracts"
 import { extractMarkdownSections, markdownToText } from "@/lib/markdown/extract"
+import type { ProfileFrontmatter } from "@/lib/schemas"
 
 import { slugify } from "./slugify"
 
-import type { MatchRange } from "./snippet"
+export type { SearchResult, SearchScope } from "@/lib/contracts"
 
-export type SearchScope = "blog" | "profile"
-
-export interface SearchBlogPostInput {
+export type SearchBlogPostInput = {
   slug: string
   title: string
   description: string
@@ -20,16 +16,9 @@ export interface SearchBlogPostInput {
   body: string
 }
 
-export interface SearchProfileInput {
-  name: string
-  role: string
-  tagline: string
-  focus: string[]
-  skills: ProfileSkillGroup[]
-  certifications: ProfileCertification[]
-}
+export type SearchProfileInput = ProfileFrontmatter
 
-export interface SearchProfileSection {
+export type SearchProfileSection = {
   title: string
   content: string
 }
@@ -45,19 +34,6 @@ export interface SearchDocument {
   tags: string[]
   scope: SearchScope
   slug: string | null
-}
-
-export interface SearchResult {
-  id: string
-  title: string
-  sectionTitle?: string
-  url: string
-  kind: "page" | "section" | "item"
-  scope: SearchScope
-  snippet: string
-  snippetMatches: MatchRange[]
-  titleMatches: MatchRange[]
-  sectionTitleMatches: MatchRange[]
 }
 
 export interface SearchCorpusInput {
@@ -109,14 +85,14 @@ function buildBlogSectionDocuments(
   return docs
 }
 
-function flattenProfileSkills(groups: readonly ProfileSkillGroup[]): string {
+function flattenProfileSkills(groups: SearchProfileInput["skills"]): string {
   return groups
     .flatMap((group) => [group.title, ...group.items.map((item) => item.label)])
     .join(" ")
 }
 
 function flattenProfileCertifications(
-  certs: readonly ProfileCertification[]
+  certs: SearchProfileInput["certifications"]
 ): string {
   return certs.map((cert) => cert.title).join(" ")
 }

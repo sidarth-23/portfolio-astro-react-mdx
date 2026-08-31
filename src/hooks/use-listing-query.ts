@@ -7,9 +7,12 @@ import { useEffect, useRef } from "react"
 import type { BlogListingItem, ListingResponse } from "@/lib/api/listing-api"
 import type { BlogListingInput } from "@/lib/contracts"
 
-type UseListingQueryOptions = Pick<BlogListingInput, "locale"> &
+type UseListingQueryOptions<T extends BlogListingItem> = Pick<
+  BlogListingInput,
+  "locale"
+> &
   Partial<Omit<BlogListingInput, "locale" | "page" | "limit">> & {
-    initialData?: ListingResponse<BlogListingItem>
+    initialData?: ListingResponse<T>
     limit?: number
   }
 
@@ -23,7 +26,7 @@ export function useListingQuery<T extends BlogListingItem>({
   to,
   initialData,
   limit = 12,
-}: UseListingQueryOptions) {
+}: UseListingQueryOptions<T>) {
   const query = useInfiniteQuery<ListingResponse<T>>({
     queryKey: [
       "listing",
@@ -91,7 +94,9 @@ export function useListingQuery<T extends BlogListingItem>({
   }
 }
 
-export function usePrefetchListing(options: UseListingQueryOptions) {
+export function usePrefetchListing<T extends BlogListingItem>(
+  options: UseListingQueryOptions<T>
+) {
   const queryClient = useQueryClient()
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rm, writeFile } from "fs/promises"
+import { mkdir, readdir, readFile, writeFile } from "fs/promises"
 import path from "path"
 
 import matter from "gray-matter"
@@ -20,7 +20,6 @@ import type {
 } from "../src/lib/search/search"
 
 const OUTPUT_DIR = path.resolve(process.cwd(), "src/generated")
-const LEGACY_OUTPUT_FILE = path.join(OUTPUT_DIR, "search.json")
 // A locale export at rest should stay well under 1 MB; a jump past this
 // threshold means an indexing regression (e.g. tokenize "full" sneaking back).
 const MAX_LOCALE_BYTES = 2 * 1024 * 1024
@@ -155,7 +154,6 @@ async function main() {
   const exportsByLocale = buildSearchExports(corpus)
 
   await mkdir(OUTPUT_DIR, { recursive: true })
-  await rm(LEGACY_OUTPUT_FILE, { force: true })
 
   for (const locale of locales) {
     const serialized = JSON.stringify(exportsByLocale[locale])

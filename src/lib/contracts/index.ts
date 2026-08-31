@@ -2,7 +2,7 @@ import { z } from "astro/zod"
 
 import { locales } from "@/i18n/config"
 
-const listingSortSchema = z.enum([
+export const listingSortSchema = z.enum([
   "date-desc",
   "date-asc",
   "title-asc",
@@ -62,15 +62,18 @@ export const listingResponseSchema = z.object({
   availableCategories: z.array(z.string()),
 })
 
-const matchRangeSchema = z.object({ start: z.number(), end: z.number() })
+export const matchRangeSchema = z.object({ start: z.number(), end: z.number() })
+
+export const searchKindSchema = z.enum(["page", "section", "item"])
+export const searchScopeSchema = z.enum(["blog", "profile"])
 
 export const searchResultSchema = z.object({
   id: z.string(),
   title: z.string(),
   sectionTitle: z.string().optional(),
   url: z.string(),
-  kind: z.enum(["page", "section", "item"]),
-  scope: z.enum(["blog", "profile"]),
+  kind: searchKindSchema,
+  scope: searchScopeSchema,
   snippet: z.string(),
   snippetMatches: z.array(matchRangeSchema),
   titleMatches: z.array(matchRangeSchema),
@@ -88,3 +91,8 @@ export type BlogListingItem = z.infer<typeof blogListingItemSchema>
 export type ListingResponse = z.infer<typeof listingResponseSchema>
 export type SearchResult = z.infer<typeof searchResultSchema>
 export type SearchResponse = z.infer<typeof searchResponseSchema>
+export type MatchRange = z.infer<typeof matchRangeSchema>
+export type ListingSort = z.infer<typeof listingSortSchema>
+export type SearchScope = z.infer<typeof searchScopeSchema>
+export type SearchKind = z.infer<typeof searchKindSchema>
+export const SORT_VALUES = listingSortSchema.options

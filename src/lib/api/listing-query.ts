@@ -1,37 +1,19 @@
+import type { BlogListingInput, ListingSort } from "@/lib/contracts"
+import { SORT_VALUES } from "@/lib/contracts"
+
 import type { ListingFilters } from "./listing-api"
 
-export type ListingSort = "date-desc" | "date-asc" | "title-asc" | "title-desc"
+export type { ListingSort } from "@/lib/contracts"
 
-const SORT_VALUES: readonly string[] = [
-  "date-desc",
-  "date-asc",
-  "title-asc",
-  "title-desc",
-]
-
-// Pre-rework URL values still found in bookmarks and shared links.
-const LEGACY_SORT_MAP: Record<string, ListingSort> = {
-  newest: "date-desc",
-  oldest: "date-asc",
-  title: "title-asc",
-}
-
-export interface ListingFiltersQuery {
-  search: string
-  tags: string[]
-  categories: string[]
-  sort: ListingSort | null
-  from: string | null
-  to: string | null
-}
+export type ListingFiltersQuery = Omit<
+  BlogListingInput,
+  "locale" | "page" | "limit"
+>
 
 // The user-controllable filter state shared by the filter bar and listing client.
 export type ListingFilterState = Omit<ListingFiltersQuery, "search">
 
-export interface ListingRequestQuery extends ListingFiltersQuery {
-  page: number
-  limit: number
-}
+export type ListingRequestQuery = Omit<BlogListingInput, "locale">
 
 function parsePositiveInt(value: string | null, defaultValue: number): number {
   if (value === null) return defaultValue
@@ -57,14 +39,10 @@ export function parseListingFilters(
   searchParams: URLSearchParams
 ): ListingFiltersQuery {
   const rawSort = searchParams.get("sort")
-  let sort: ListingSort | null = null
-  if (rawSort) {
-    if ((SORT_VALUES as readonly string[]).includes(rawSort)) {
-      sort = rawSort as ListingSort
-    } else if (rawSort in LEGACY_SORT_MAP) {
-      sort = LEGACY_SORT_MAP[rawSort]
-    }
-  }
+  const sort =
+    rawSort && (SORT_VALUES as readonly string[]).includes(rawSort)
+      ? (rawSort as ListingSort)
+      : null
 
   return {
     search: searchParams.get("search") ?? "",

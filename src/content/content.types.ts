@@ -1,5 +1,13 @@
 import type { Locale } from "@/i18n/config"
 
+export type {
+  ProfileCertification,
+  ProfileSkillGroup,
+  ProfileSkillIcon,
+  ProfileSkillIconSource,
+  ProfileSkillItem,
+} from "@/lib/schemas"
+
 export type GlobalLinkId =
   | "archive"
   | "resume"
@@ -37,8 +45,6 @@ export interface SidebarNavigationContentItem {
 export interface SidebarProfileContent {
   name: string
   title: string
-  avatar: string
-  fallback: string
 }
 
 export type PageSeoKey = "home" | "blog" | "profile"
@@ -49,25 +55,3 @@ export interface PageSeoEntry {
 }
 
 export type PageSeoConfig = Record<PageSeoKey, Record<Locale, PageSeoEntry>>
-
-export type ProfileSkillIconSource = "simple" | "huge" | "custom"
-
-export interface ProfileSkillIcon {
-  source: ProfileSkillIconSource
-  name: string
-}
-
-export interface ProfileSkillItem {
-  label: string
-  icon: ProfileSkillIcon
-}
-
-export interface ProfileSkillGroup {
-  title: string
-  items: readonly ProfileSkillItem[]
-}
-
-export interface ProfileCertification {
-  title: string
-  url: string
-}

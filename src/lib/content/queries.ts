@@ -15,14 +15,6 @@ function getLocaleFromSlug(slug: string): Locale {
   return "en"
 }
 
-function getContentSlug(slug: string): string {
-  const parts = slug.split("/")
-  if (locales.includes(parts[0] as Locale)) {
-    return parts.slice(1).join("/")
-  }
-  return slug
-}
-
 function filterByLocale(
   entries: CollectionEntry<"blog">[],
   locale: Locale
@@ -39,28 +31,6 @@ export async function getPublishedBlogPosts(locale: Locale = "en") {
   return filtered.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
 }
 
-export async function getDraftBlogPosts(locale: Locale = "en") {
-  const posts = await getCollection("blog", ({ data }) => data.draft)
-  return filterByLocale(posts, locale)
-}
-
-export async function getBlogPostBySlug(slug: string, locale: Locale = "en") {
-  const posts = await getCollection("blog", (entry) => {
-    const entrySlug = getContentSlug(entry.id)
-    const entryLocale = entry.data.locale ?? getLocaleFromSlug(entry.id)
-    return entrySlug === slug && entryLocale === locale && !entry.data.draft
-  })
-  return posts[0] ?? null
-}
-
-export async function getBlogPostsByTag(tag: Tag, locale: Locale = "en") {
-  const posts = await getCollection("blog", ({ data }) =>
-    data.tags.includes(tag)
-  )
-  const filtered = filterByLocale(posts, locale)
-  return filtered.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-}
-
 export function getAllTags(posts: CollectionEntry<"blog">[]): Tag[] {
   const tags = new Set<Tag>()
   for (const post of posts) {
@@ -69,16 +39,6 @@ export function getAllTags(posts: CollectionEntry<"blog">[]): Tag[] {
     }
   }
   return Array.from(tags).sort()
-}
-
-export async function getFeaturedBlogPosts(locale: Locale = "en") {
-  const posts = await getCollection(
-    "blog",
-    ({ data }) => data.featured && !data.draft
-  )
-  return filterByLocale(posts, locale).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime()
-  )
 }
 
 export function getAllCategories(posts: CollectionEntry<"blog">[]): string[] {

@@ -1,5 +1,9 @@
 import type { Locale } from "@/i18n/config"
-import type { BlogListingItem } from "@/lib/contracts"
+import type {
+  BlogListingInput,
+  BlogListingItem,
+  ListingResponse as ContractListingResponse,
+} from "@/lib/contracts"
 import { searchBlogSlugs } from "@/lib/search/listing-search"
 
 import { getListingData } from "./listing-data"
@@ -8,23 +12,14 @@ import type { ListingSort } from "./listing-query"
 
 export type { BlogListingItem, ListingImage } from "@/lib/contracts"
 
-export type ListingResponse<T extends BlogListingItem = BlogListingItem> = {
+export type ListingResponse<T extends BlogListingItem = BlogListingItem> = Pick<
+  ContractListingResponse,
+  "hasMore" | "total" | "page"
+> & {
   items: T[]
-  hasMore: boolean
-  total: number
-  page: number
 }
 
-export interface ListingFilters {
-  search?: string
-  tags?: string[]
-  categories?: string[]
-  sort?: ListingSort
-  from?: string
-  to?: string
-  page?: number
-  limit?: number
-}
+export type ListingFilters = Partial<Omit<BlogListingInput, "locale">>
 
 const DEFAULT_LIMIT = 12
 const MIN_SEARCH_LENGTH = 2
@@ -118,7 +113,7 @@ export async function getBlogListing(
 
   // While searching without an explicit sort, keep relevance order.
   if (filters.sort || !isSearching) {
-    filtered = applySorting(filtered, filters.sort)
+    filtered = applySorting(filtered, filters.sort ?? undefined)
   }
 
   const page = filters.page ?? 1

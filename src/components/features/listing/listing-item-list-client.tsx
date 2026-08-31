@@ -17,7 +17,7 @@ interface ItemListClientProps<T extends BlogListingItem> {
   tags: string[]
   categories: string[]
   initialFilters: ListingFilterState
-  initialData?: ListingResponse<BlogListingItem>
+  initialData?: ListingResponse<T>
   gridClassName: string
   skeletonCount: number
   CardComponent: ComponentType<{ item: T; locale: Locale }>

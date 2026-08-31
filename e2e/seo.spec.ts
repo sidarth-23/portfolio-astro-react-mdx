@@ -106,29 +106,6 @@ test.describe("SEO meta tags", () => {
     }
   }
 
-  test("legacy /projects URLs redirect 301 to the blog", async ({
-    request,
-  }) => {
-    const converted = await request.get(
-      "/en/projects/elecsavers-ecommerce-platform",
-      { maxRedirects: 0 }
-    )
-    expect(converted.status()).toBe(301)
-    expect(converted.headers()["location"]).toContain(
-      "/en/blog/elecsavers-ecommerce-platform"
-    )
-
-    const removed = await request.get("/fr/projects/weather-app", {
-      maxRedirects: 0,
-    })
-    expect(removed.status()).toBe(301)
-    expect(removed.headers()["location"]).toContain("/fr/blog")
-
-    const index = await request.get("/en/projects", { maxRedirects: 0 })
-    expect(index.status()).toBe(301)
-    expect(index.headers()["location"]).toContain("/en/blog")
-  })
-
   test("/en/rss.xml responds 200 and contains blog post links with siteUrl", async ({
     request,
   }) => {

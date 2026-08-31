@@ -70,8 +70,6 @@ export function getGlobalLink(id: GlobalLinkId): GlobalLink {
 export const sidebarProfileContent = {
   name: "Sidarth G",
   title: "Software Developer",
-  avatar: "/avatar.jpg",
-  fallback: "SG",
 } as const satisfies SidebarProfileContent
 
 export const sidebarNavigationContent = [

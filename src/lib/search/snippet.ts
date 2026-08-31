@@ -1,9 +1,7 @@
+import type { MatchRange } from "@/lib/contracts"
 import { normalizeWhitespace } from "@/lib/markdown/extract"
 
-export interface MatchRange {
-  start: number
-  end: number
-}
+export type { MatchRange } from "@/lib/contracts"
 
 export interface Snippet {
   text: string

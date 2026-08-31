@@ -67,15 +67,6 @@ test.describe("Blog List Page", () => {
     await expect(page).toHaveURL(/sort=title-asc/)
   })
 
-  test("maps legacy sort URL values", async ({ page }) => {
-    await page.goto("/en/blog?sort=oldest")
-    await page.waitForLoadState("networkidle")
-
-    await expect(page.locator("[data-testid='sort-select']")).toContainText(
-      "Oldest first"
-    )
-  })
-
   test("filters by tag via the combobox", async ({ page }) => {
     await page.locator("[data-testid='tag-filter-trigger']").click()
     const firstOption = page

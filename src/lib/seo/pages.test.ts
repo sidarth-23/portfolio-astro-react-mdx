@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import type { PageSeoKey } from "@/content/content.types"
+import type { Locale } from "@/i18n/config"
 import { locales } from "@/i18n/config"
 
 import { getPageSeo, getAllPageSeoEntries } from "./pages"
@@ -52,13 +54,13 @@ describe("getPageSeo", () => {
   })
 
   it("throws error for non-existent page", () => {
-    expect(() => getPageSeo("nonexistent", "en")).toThrow(
+    expect(() => getPageSeo("nonexistent" as PageSeoKey, "en")).toThrow(
       "No SEO config found for page: nonexistent"
     )
   })
 
   it("throws error for non-existent locale", () => {
-    expect(() => getPageSeo("home", "de")).toThrow(
+    expect(() => getPageSeo("home", "de" as Locale)).toThrow(
       "No SEO config found for page home locale de"
     )
   })

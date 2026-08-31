@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import type { Locale } from "@/i18n/config"
+import type { TranslationKey } from "@/i18n/schema"
 import { t } from "@/i18n/ui"
 import type { ListingFilterState, ListingSort } from "@/lib/api/listing-query"
 
@@ -50,7 +51,7 @@ const SORT_OPTIONS = [
   { value: "date-asc", labelKey: "filters.sortOldest" },
   { value: "title-asc", labelKey: "filters.sortTitleAz" },
   { value: "title-desc", labelKey: "filters.sortTitleZa" },
-] as const
+] satisfies ReadonlyArray<{ value: ListingSort; labelKey: TranslationKey }>
 
 const chipVariants = {
   initial: { opacity: 0, scale: 0.85 },

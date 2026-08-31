@@ -49,16 +49,6 @@ describe("listing-query codec", () => {
       expect(result.sort).toBeNull()
     })
 
-    it.each([
-      ["newest", "date-desc"],
-      ["oldest", "date-asc"],
-      ["title", "title-asc"],
-    ])("maps legacy sort value %s to %s", (legacy, expected) => {
-      const params = new URLSearchParams({ sort: legacy })
-      const result = parseListingFilters(params)
-      expect(result.sort).toBe(expected)
-    })
-
     it.each(["date-desc", "date-asc", "title-asc", "title-desc"])(
       "accepts sort value %s",
       (sort) => {
