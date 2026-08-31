@@ -345,10 +345,16 @@ export function SearchFilterBar({
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              className="w-auto max-w-[calc(100vw-2rem)] flex-row overflow-hidden md:flex-col"
+              className={`w-auto max-w-[calc(100vw-2rem)] overflow-hidden p-0 ${isMobile ? "flex-row" : "flex-col"}`}
               align="end"
             >
-              <div className="flex w-32 shrink-0 flex-col gap-1 border-r p-2 md:w-full md:flex-row md:flex-wrap md:border-r-0 md:border-b">
+              <div
+                className={`flex shrink-0 gap-1 p-2 ${
+                  isMobile
+                    ? "w-32 flex-col border-r"
+                    : "w-full flex-row flex-wrap border-b"
+                }`}
+              >
                 {datePresets.map((preset) => (
                   <Button
                     key={preset.labelKey}
@@ -356,7 +362,9 @@ export function SearchFilterBar({
                     variant="outline"
                     size="xs"
                     data-testid="date-preset"
-                    className="w-full justify-start px-2 whitespace-nowrap hover:border-transparent hover:bg-muted hover:text-foreground md:w-auto md:justify-center"
+                    className={`w-full px-2 whitespace-nowrap hover:border-transparent hover:bg-muted hover:text-foreground ${
+                      isMobile ? "justify-start" : "w-auto justify-center"
+                    }`}
                     onClick={() => handleDatePreset(preset.from, preset.to)}
                   >
                     {t(locale, preset.labelKey)}
@@ -364,7 +372,11 @@ export function SearchFilterBar({
                 ))}
               </div>
               <Calendar
-                className="max-w-full [--cell-size:--spacing(6)] md:[--cell-size:--spacing(7)]"
+                className={`max-w-full ${
+                  isMobile
+                    ? "[--cell-size:--spacing(6)]"
+                    : "[--cell-size:--spacing(7)]"
+                }`}
                 mode="range"
                 numberOfMonths={isMobile ? 1 : 2}
                 defaultMonth={fromDateParam(filters.from)}
