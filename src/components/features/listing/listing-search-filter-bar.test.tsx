@@ -228,6 +228,24 @@ describe("SearchFilterBar", () => {
       })
     })
 
+    it("shows one calendar month on mobile", async () => {
+      const innerWidth = vi
+        .spyOn(window, "innerWidth", "get")
+        .mockReturnValue(375)
+      const user = setupUser()
+
+      try {
+        renderReact(<SearchFilterBar {...defaultProps} />)
+        await user.click(screen.getByTestId("date-filter-trigger"))
+
+        expect(
+          document.querySelectorAll("[data-slot='calendar'] .rdp-month")
+        ).toHaveLength(1)
+      } finally {
+        innerWidth.mockRestore()
+      }
+    })
+
     it("clears the range via the All time preset", async () => {
       const handleFiltersChange = vi.fn()
       const user = setupUser()
