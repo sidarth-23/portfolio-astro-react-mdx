@@ -40,11 +40,9 @@ const config = {
     },
   },
 }
-
 const viteConfig = getViteConfig(config, {
   configFile: false,
   integrations: [react()],
 })
-
 // @ts-expect-error Astro and Vitest bundle different Vite versions, causing type mismatches at the library boundary. The runtime behavior is correct.
 export default defineConfig(viteConfig)
