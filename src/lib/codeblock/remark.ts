@@ -1,16 +1,12 @@
 import { visit } from "unist-util-visit"
 
+import { parseCodeBlockMeta } from "./meta"
+
 import type { Code, Paragraph, Root, RootContent } from "mdast"
 import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx-jsx"
 
 function hasFilename(node: Code): boolean {
-  if (!node.meta) return false
-  return /filename="([^"]+)"/.test(node.meta)
-}
-
-function extractFilename(meta: string): string {
-  const match = meta.match(/filename="([^"]+)"/)
-  return match ? match[1] : ""
+  return parseCodeBlockMeta(node.meta).filename !== null
 }
 
 function isWhitespaceNode(node: RootContent): boolean {
@@ -83,7 +79,7 @@ export function remarkCodeGroup() {
         .filter((n): n is Code => n.type === "code")
 
       const panels = codeNodes.map((node) => ({
-        filename: extractFilename(node.meta || ""),
+        filename: parseCodeBlockMeta(node.meta).filename ?? "",
         lang: node.lang || "",
         code: node.value,
       }))

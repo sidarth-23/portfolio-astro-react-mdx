@@ -1,3 +1,5 @@
+import { parseCodeBlockMeta } from "./meta"
+
 import type { ShikiTransformer } from "shiki"
 
 /**
@@ -7,10 +9,9 @@ import type { ShikiTransformer } from "shiki"
 export const filenameTransformer = (): ShikiTransformer => ({
   name: "shiki-filename-extractor",
   pre(node) {
-    const meta = this.options.meta?.__raw || ""
-    const filenameMatch = meta.match(/filename="([^"]+)"/)
-    if (filenameMatch) {
-      node.properties["data-filename"] = filenameMatch[1]
+    const filename = parseCodeBlockMeta(this.options.meta?.__raw).filename
+    if (filename) {
+      node.properties["data-filename"] = filename
     }
     return node
   },

@@ -5,8 +5,8 @@ import matter from "gray-matter"
 
 import { pageSeo } from "../src/content/content"
 import { locales, type Locale } from "../src/i18n/config"
+import { extractMarkdownSections } from "../src/lib/markdown/extract"
 import { buildSearchExports } from "../src/lib/search/exports"
-import { splitMarkdownSections } from "../src/lib/search/search"
 
 import type {
   ProfileSkillGroup,
@@ -96,7 +96,7 @@ async function readProfile(locale: Locale): Promise<{
         ? data.certifications
         : []) as ProfileCertification[],
     },
-    profileSections: splitMarkdownSections(content),
+    profileSections: extractMarkdownSections(content),
   }
 }
 

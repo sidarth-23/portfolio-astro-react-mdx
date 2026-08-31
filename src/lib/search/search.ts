@@ -3,7 +3,7 @@ import type {
   ProfileCertification,
 } from "@/content/content.types"
 import type { Locale } from "@/i18n/config"
-import { stripMarkdownToText } from "@/lib/content/text"
+import { extractMarkdownSections, markdownToText } from "@/lib/markdown/extract"
 
 import { slugify } from "./slugify"
 
@@ -68,50 +68,6 @@ export interface SearchCorpusInput {
   profileSections: SearchProfileSection[]
 }
 
-// Split a markdown/MDX body into heading-delimited sections, returning the
-// stripped plain-text content per section. Content before the first heading is
-// ignored. Used for both blog bodies and the profile narrative.
-export function splitMarkdownSections(
-  body: string
-): Array<{ title: string; content: string }> {
-  const lines = body.split(/\r?\n/)
-  let currentHeading = ""
-  let currentLines: string[] = []
-  let inCodeFence = false
-  const sections: Array<{ title: string; content: string }> = []
-
-  const flushSection = () => {
-    if (!currentHeading) return
-    const content = stripMarkdownToText(currentLines.join("\n"))
-    if (content.length === 0) return
-    sections.push({ title: currentHeading, content })
-  }
-
-  for (const line of lines) {
-    if (line.trim().startsWith("```")) {
-      inCodeFence = !inCodeFence
-      if (currentHeading) currentLines.push(line)
-      continue
-    }
-
-    if (!inCodeFence) {
-      const headingMatch = line.match(/^(#{1,6})\s+(.*)$/)
-      if (headingMatch) {
-        flushSection()
-        currentHeading = stripMarkdownToText(headingMatch[2])
-        currentLines = []
-        continue
-      }
-    }
-
-    if (currentHeading) currentLines.push(line)
-  }
-
-  flushSection()
-
-  return sections
-}
-
 function buildBlogSectionDocuments(
   locale: Locale,
   post: SearchBlogPostInput
@@ -124,7 +80,7 @@ function buildBlogSectionDocuments(
     title: post.title,
     sectionTitle: "",
     url: pageUrl,
-    content: stripMarkdownToText(
+    content: markdownToText(
       [post.description, post.tags.join(" "), post.category ?? ""].join("\n\n")
     ),
     kind: "page",
@@ -133,8 +89,7 @@ function buildBlogSectionDocuments(
     scope: "blog",
     slug: post.slug,
   })
-
-  const sections = splitMarkdownSections(post.body)
+  const sections = extractMarkdownSections(post.body)
 
   for (const section of sections) {
     docs.push({
@@ -180,7 +135,7 @@ function buildProfileDocuments(
     title: profileTitle,
     sectionTitle: "Overview",
     url: `${pageUrl}#overview`,
-    content: stripMarkdownToText(
+    content: markdownToText(
       [
         profile.name,
         profile.role,
@@ -215,7 +170,7 @@ function buildProfileDocuments(
     title: profileTitle,
     sectionTitle: "Technologies & Skills",
     url: `${pageUrl}#technologies-skills`,
-    content: stripMarkdownToText(flattenProfileSkills(profile.skills)),
+    content: markdownToText(flattenProfileSkills(profile.skills)),
     kind: "section",
     weight: 90,
     tags: [],
@@ -229,7 +184,7 @@ function buildProfileDocuments(
       title: profileTitle,
       sectionTitle: group.title,
       url: `${pageUrl}#skills-${slugify(group.title)}`,
-      content: stripMarkdownToText(
+      content: markdownToText(
         [group.title, ...group.items.map((item) => item.label)].join("\n\n")
       ),
       kind: "item",
@@ -245,7 +200,7 @@ function buildProfileDocuments(
     title: profileTitle,
     sectionTitle: "Certifications",
     url: `${pageUrl}#certifications`,
-    content: stripMarkdownToText(
+    content: markdownToText(
       flattenProfileCertifications(profile.certifications)
     ),
     kind: "section",
@@ -261,7 +216,7 @@ function buildProfileDocuments(
       title: profileTitle,
       sectionTitle: cert.title,
       url: cert.url,
-      content: stripMarkdownToText(cert.title),
+      content: markdownToText(cert.title),
       kind: "item",
       weight: 86,
       tags: [cert.title],

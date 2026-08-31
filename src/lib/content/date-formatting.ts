@@ -1,6 +1,5 @@
 import type { Locale } from "@/i18n/config"
-
-import { normalizeWhitespace, stripMarkdownToText } from "./text"
+import { markdownToText } from "@/lib/markdown/extract"
 
 export function formatDate(date: Date, locale: Locale = "en"): string {
   const localeMap: Record<Locale, string> = {
@@ -29,7 +28,7 @@ export function formatShortDate(date: Date, locale: Locale = "en"): string {
 }
 
 export function estimateReadingTime(body: string): number {
-  const words = normalizeWhitespace(stripMarkdownToText(body))
+  const words = markdownToText(body)
     .split(/\s+/)
     .filter((w) => w.length > 0)
   const minutes = Math.ceil(words.length / 200)

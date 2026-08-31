@@ -1,4 +1,4 @@
-import { normalizeWhitespace } from "@/lib/content/text"
+import { normalizeWhitespace } from "@/lib/markdown/extract"
 
 export interface MatchRange {
   start: number

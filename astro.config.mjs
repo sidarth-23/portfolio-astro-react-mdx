@@ -19,7 +19,6 @@ if (!siteUrl) {
   throw new Error("SITE_URL is required. Set it in .env or the process environment.")
 }
 
-const usePolling = process.env.ASTRO_USE_POLLING === "true"
 
 function generateSearchIndex() {
   execFileSync("bun", ["scripts/generate-search-index.ts"], {
@@ -37,15 +36,11 @@ const searchIndexIntegration = {
       generateSearchIndex()
     },
     "astro:server:setup": ({ server }) => {
-      const watchedRoots = [
-        path.resolve(import.meta.dirname, "src/content/blog"),
-        path.resolve(import.meta.dirname, "src/content/profile-experience"),
-        path.resolve(import.meta.dirname, "src/content/content.ts"),
-      ]
+      const watchedRoot = path.resolve(import.meta.dirname, "src/content")
       /** @type {ReturnType<typeof setTimeout> | undefined} */
       let timer
       const onChange = (/** @type {string} */ file) => {
-        if (!watchedRoots.some((root) => file.startsWith(root))) return
+        if (!file.startsWith(watchedRoot)) return
         clearTimeout(timer)
         timer = setTimeout(() => {
           try {
@@ -74,16 +69,6 @@ export default defineConfig({
     resolve: {
       dedupe: ["react", "react-dom"],
     },
-    ...(usePolling
-      ? {
-          server: {
-            watch: {
-              usePolling: true,
-              interval: 500,
-            },
-          },
-        }
-      : {}),
     plugins: [tailwindcss()],
   },
   integrations: [
