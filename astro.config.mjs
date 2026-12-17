@@ -97,6 +97,7 @@ export default defineConfig({
       rehypePlugins: [rehypeSlug, rehypeCodeBlocks],
     }),
     sitemap({
+      xslURL: "/sitemap.xsl",
       i18n: {
         defaultLocale,
         locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
