@@ -1,0 +1,35 @@
+---
+import ContentLayout from "@/layouts/content/content-layout.astro"
+import { Button } from "@/components/ui/astro/button"
+import { defaultLocale } from "@/i18n/config"
+import { t } from "@/i18n/ui"
+import { resolvePageSeo } from "@/lib/seo/resolve"
+import { SITE_URL } from "astro:env/server"
+
+const seo = resolvePageSeo(
+  "Page not found",
+  "The page you were looking for does not exist.",
+  `${SITE_URL}/og/og-home-${defaultLocale}.png`,
+  "website",
+  defaultLocale,
+  SITE_URL,
+  Astro.url.pathname,
+  true,
+  { noindex: true }
+)
+---
+
+<ContentLayout seo={seo} locale={defaultLocale}>
+  <h1 class="mb-2 text-3xl font-bold tracking-tight">Page not found</h1>
+  <p class="mb-8 text-muted-foreground">
+    The page you were looking for does not exist.
+  </p>
+  <div class="flex gap-3">
+    <Button as="a" href={`/${defaultLocale}`}
+      >{t(defaultLocale, "nav.home")}</Button
+    >
+    <Button as="a" href={`/${defaultLocale}/blog`} variant="outline">
+      {t(defaultLocale, "nav.blog")}
+    </Button>
+  </div>
+</ContentLayout>

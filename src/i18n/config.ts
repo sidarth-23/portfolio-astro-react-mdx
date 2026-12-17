@@ -13,3 +13,9 @@ export const localeLabels: Record<Locale, string> = {
 export function isValidLocale(value: string): value is Locale {
   return locales.includes(value as Locale)
 }
+
+export const ogLocaleMap: Record<Locale, string> = {
+  en: "en_US",
+  es: "es_ES",
+  fr: "fr_FR",
+}

@@ -4,19 +4,6 @@
     "astro-docs": {
       "type": "remote",
       "url": "https://mcp.docs.astro.build/mcp"
-    },
-    "dokploy-mcp": {
-      "type": "local",
-      "command": ["npx", "-y", "@dokploy/mcp"],
-      "environment": {
-        "DOKPLOY_API_KEY": "{env:DOKPLOY_API_KEY}",
-        "DOKPLOY_URL": "{env:DOKPLOY_URL}"
-      }
-    },
-    "playwright": {
-      "type": "local",
-      "command": ["npx", "-y", "@playwright/mcp@latest"],
-      "enabled": true
     }
   }
 }

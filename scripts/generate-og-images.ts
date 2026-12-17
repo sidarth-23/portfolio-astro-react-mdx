@@ -65,12 +65,9 @@ async function generateContentOgImages(type: ContentType) {
     const filename = buildContentOgFilename(type, locale, slug)
     const outPath = path.join(OUTPUT_DIR, filename)
 
+    // coverImage is relative to the MDX file (it feeds Astro's image()), not public/.
     const coverImagePath = data.coverImage
-      ? path.resolve(
-          process.cwd(),
-          "public",
-          data.coverImage.replace(/^\//, "")
-        )
+      ? path.resolve(path.dirname(file), data.coverImage)
       : undefined
 
     let coverDataUrl: string | undefined

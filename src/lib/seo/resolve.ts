@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n/config"
+import { defaultLocale, type Locale } from "@/i18n/config"
 
 import { buildContentOgFilename } from "./content-og"
 
@@ -6,7 +6,19 @@ import type { CollectionEntry } from "astro:content"
 
 export const SITE_NAME = "Sidarth G"
 
-export interface SeoData {
+export interface SeoAlternate {
+  hreflang: string
+  href: string
+}
+
+export interface SeoExtras {
+  alternates?: SeoAlternate[]
+  ogImageAlt?: string
+  noindex?: boolean
+  jsonLd?: object[]
+}
+
+export interface SeoData extends SeoExtras {
   title: string
   description: string
   ogImage: string
@@ -16,6 +28,7 @@ export interface SeoData {
   modifiedTime?: string
   canonicalUrl: string
   twitterCard: "summary_large_image"
+  article?: { section?: string; tags: string[] }
 }
 
 export type ContentEntry = CollectionEntry<"blog">
@@ -41,11 +54,31 @@ function normalizeAbsoluteUrl(urlString: string): string {
   return url.toString()
 }
 
+/**
+ * `pathWithoutLocale` is e.g. "/blog/my-post" (or "" for home). x-default
+ * points at the default locale when it is available, else the first locale.
+ */
+export function buildLocaleAlternates(
+  siteUrl: string,
+  pathWithoutLocale: string,
+  availableLocales: readonly Locale[]
+): SeoAlternate[] {
+  if (availableLocales.length === 0) return []
+  const alternates = availableLocales.map((locale) => ({
+    hreflang: locale,
+    href: buildAbsoluteUrl(siteUrl, `/${locale}${pathWithoutLocale}`),
+  }))
+  const fallback =
+    alternates.find((item) => item.hreflang === defaultLocale) ?? alternates[0]!
+  return [...alternates, { hreflang: "x-default", href: fallback.href }]
+}
+
 export function resolveContentSeo(
   entry: ContentEntry,
   type: "blog",
   locale: Locale,
-  siteUrl: string
+  siteUrl: string,
+  extras: SeoExtras = {}
 ): SeoData {
   const seo = entry.data.seo
   const slug = entry.id.split("/").slice(1).join("/")
@@ -61,6 +94,9 @@ export function resolveContentSeo(
     modifiedTime: entry.data.updatedDate?.toISOString(),
     canonicalUrl: buildAbsoluteUrl(siteUrl, `/${locale}/${type}/${slug}`),
     twitterCard: "summary_large_image",
+    ogImageAlt: entry.data.title,
+    article: { section: entry.data.category, tags: entry.data.tags },
+    ...extras,
   }
 }
 
@@ -72,7 +108,8 @@ export function resolvePageSeo(
   locale: Locale,
   siteUrl: string,
   path: string,
-  appendSiteName = true
+  appendSiteName = true,
+  extras: SeoExtras = {}
 ): SeoData {
   return {
     title: appendSiteName ? `${title} | ${SITE_NAME}` : title,
@@ -82,5 +119,7 @@ export function resolvePageSeo(
     ogLocale: locale,
     canonicalUrl: buildAbsoluteUrl(siteUrl, path),
     twitterCard: "summary_large_image",
+    ogImageAlt: title,
+    ...extras,
   }
 }

@@ -5,9 +5,11 @@ import ContentLayout from "@/layouts/content/content-layout.astro"
 import { BlogListWithProvider } from "@/components/providers/blog-list"
 import { getBlogListing, getBlogFilters } from "@/lib/api/listing-api"
 import { parseListingFilters, toListingFilters } from "@/lib/api/listing-query"
-import type { Locale } from "@/i18n/config"
+import { locales, type Locale } from "@/i18n/config"
+import { getPublishedBlogPosts } from "@/lib/content/queries"
 import { t } from "@/i18n/ui"
-import { resolvePageSeo } from "@/lib/seo/resolve"
+import { buildLocaleAlternates, resolvePageSeo } from "@/lib/seo/resolve"
+import { blogSchema, breadcrumbSchema } from "@/lib/seo/structured-data"
 import { getPageSeo } from "@/lib/seo/pages"
 import { SITE_URL } from "astro:env/server"
 
@@ -27,6 +29,10 @@ const [initialData, availableFilters] = await Promise.all([
 
 const siteUrl = SITE_URL
 const pageSeo = getPageSeo("blog", locale)
+const pageUrl = new URL(`/${locale}/blog`, siteUrl).toString()
+const posts = await getPublishedBlogPosts(locale)
+// Filtered/sorted views duplicate the base listing, so keep them out of the index.
+const hasQueryState = [...Astro.url.searchParams.keys()].length > 0
 const seo = resolvePageSeo(
   pageSeo.title,
   pageSeo.description,
@@ -34,7 +40,35 @@ const seo = resolvePageSeo(
   "website",
   locale,
   siteUrl,
-  `/${locale}/blog`
+  `/${locale}/blog`,
+  true,
+  {
+    noindex: hasQueryState,
+    alternates: buildLocaleAlternates(siteUrl, "/blog", locales),
+    jsonLd: [
+      blogSchema({
+        url: pageUrl,
+        name: t(locale, "blog.title"),
+        description: pageSeo.description,
+        locale,
+        posts: posts.map((post) => ({
+          headline: post.data.title,
+          url: new URL(
+            `/${locale}/blog/${post.id.split("/").slice(1).join("/")}`,
+            siteUrl
+          ).toString(),
+          datePublished: post.data.date,
+        })),
+      }),
+      breadcrumbSchema([
+        {
+          name: t(locale, "nav.home"),
+          url: new URL(`/${locale}`, siteUrl).toString(),
+        },
+        { name: t(locale, "nav.blog"), url: pageUrl },
+      ]),
+    ],
+  }
 )
 ---
 

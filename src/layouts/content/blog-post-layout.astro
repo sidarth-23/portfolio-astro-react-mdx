@@ -1,8 +1,12 @@
 ---
 import ContentLayout from "@/layouts/content/content-layout.astro"
 import type { CollectionEntry } from "astro:content"
-import type { Locale } from "@/i18n/config"
-import { resolveContentSeo } from "@/lib/seo/resolve"
+import { locales, type Locale } from "@/i18n/config"
+import { t } from "@/i18n/ui"
+import { buildLocaleAlternates, resolveContentSeo } from "@/lib/seo/resolve"
+import { blogPostingSchema, breadcrumbSchema } from "@/lib/seo/structured-data"
+import { getPublishedBlogPosts } from "@/lib/content/queries"
+import { sidebarProfileContent } from "@/content/content"
 import { SITE_URL } from "astro:env/server"
 
 interface Props {
@@ -13,7 +17,45 @@ interface Props {
 const { post, locale = "en" } = Astro.props
 
 const siteUrl = SITE_URL
-const seo = resolveContentSeo(post, "blog", locale, siteUrl)
+const slug = post.id.split("/").slice(1).join("/")
+
+const localesWithPost = (
+  await Promise.all(
+    locales.map(async (item) => {
+      const posts = await getPublishedBlogPosts(item)
+      return posts.some((p) => p.id.split("/").slice(1).join("/") === slug)
+        ? item
+        : null
+    })
+  )
+).filter((item): item is Locale => item !== null)
+
+const base = resolveContentSeo(post, "blog", locale, siteUrl)
+const absolute = (path: string) => new URL(path, siteUrl).toString()
+const seo = {
+  ...base,
+  alternates: buildLocaleAlternates(siteUrl, `/blog/${slug}`, localesWithPost),
+  jsonLd: [
+    blogPostingSchema({
+      headline: post.data.title,
+      description: post.data.description,
+      url: base.canonicalUrl,
+      image: base.ogImage,
+      locale,
+      datePublished: post.data.date,
+      dateModified: post.data.updatedDate,
+      tags: post.data.tags,
+      category: post.data.category,
+      authorName: sidebarProfileContent.name,
+      authorUrl: absolute(`/${locale}`),
+    }),
+    breadcrumbSchema([
+      { name: t(locale, "nav.home"), url: absolute(`/${locale}`) },
+      { name: t(locale, "nav.blog"), url: absolute(`/${locale}/blog`) },
+      { name: post.data.title, url: base.canonicalUrl },
+    ]),
+  ],
+}
 ---
 
 <ContentLayout seo={seo} headerTitle={post.data.title} locale={locale}>

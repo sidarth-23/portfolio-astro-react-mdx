@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { resolveContentSeo, resolvePageSeo } from "./resolve"
+import {
+  buildLocaleAlternates,
+  resolveContentSeo,
+  resolvePageSeo,
+} from "./resolve"
 
 import type { ContentEntry } from "./resolve"
 
@@ -219,5 +223,50 @@ describe("resolvePageSeo", () => {
 
     expect(result.ogImage).toBe("https://sidshub.in/og/og-blog-en.png")
     expect(result.canonicalUrl).toBe("https://sidshub.in/en/blog")
+  })
+})
+
+describe("buildLocaleAlternates", () => {
+  it("emits one entry per locale plus x-default pointing at the default locale", () => {
+    const result = buildLocaleAlternates("https://sidshub.in/", "/blog", [
+      "fr",
+      "en",
+    ])
+    expect(result).toEqual([
+      { hreflang: "fr", href: "https://sidshub.in/fr/blog" },
+      { hreflang: "en", href: "https://sidshub.in/en/blog" },
+      { hreflang: "x-default", href: "https://sidshub.in/en/blog" },
+    ])
+  })
+
+  it("falls back x-default to the first locale when the default is missing", () => {
+    const result = buildLocaleAlternates("https://sidshub.in", "", ["es"])
+    expect(result.at(-1)).toEqual({
+      hreflang: "x-default",
+      href: "https://sidshub.in/es",
+    })
+  })
+
+  it("returns nothing when no locales are available", () => {
+    expect(buildLocaleAlternates("https://sidshub.in", "/x", [])).toEqual([])
+  })
+})
+
+describe("seo extras", () => {
+  it("passes noindex and alternates through resolvePageSeo", () => {
+    const result = resolvePageSeo(
+      "T",
+      "D",
+      "https://sidshub.in/og/a.png",
+      "website",
+      "en",
+      "https://sidshub.in",
+      "/en/blog",
+      true,
+      { noindex: true, jsonLd: [{ a: 1 }] }
+    )
+    expect(result.noindex).toBe(true)
+    expect(result.jsonLd).toEqual([{ a: 1 }])
+    expect(result.ogImageAlt).toBe("T")
   })
 })

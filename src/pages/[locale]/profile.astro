@@ -2,8 +2,17 @@
 import ContentLayout from "@/layouts/content/content-layout.astro"
 import ProfileContent from "@/components/features/profile/profile-content.astro"
 import { defaultLocale, locales, type Locale } from "@/i18n/config"
-import { resolvePageSeo } from "@/lib/seo/resolve"
+import { buildLocaleAlternates, resolvePageSeo } from "@/lib/seo/resolve"
 import { getPageSeo } from "@/lib/seo/pages"
+import {
+  breadcrumbSchema,
+  personSchema,
+  profilePageSchema,
+} from "@/lib/seo/structured-data"
+import { globalLinks } from "@/content/content"
+import { t } from "@/i18n/ui"
+import avatarImage from "@/assets/images/avatar.jpg"
+import { getImage } from "astro:assets"
 import { getCollection, render } from "astro:content"
 import { SITE_URL } from "astro:env/server"
 
@@ -20,6 +29,22 @@ const entry =
 const { Content } = await render(entry)
 
 const siteUrl = SITE_URL
+const avatar = await getImage({
+  src: avatarImage,
+  width: 400,
+  height: 400,
+  format: "jpg",
+})
+const pageUrl = new URL(`/${locale}/profile`, siteUrl).toString()
+const person = personSchema({
+  siteUrl,
+  name: entry.data.name,
+  jobTitle: entry.data.role,
+  sameAs: ["github", "linkedin"].map((id) =>
+    globalLinks.find((link) => link.id === id)!.href(locale)
+  ),
+  image: new URL(avatar.src, siteUrl).toString(),
+})
 const pageSeo = getPageSeo("profile", locale)
 const seo = resolvePageSeo(
   pageSeo.title,
@@ -28,7 +53,21 @@ const seo = resolvePageSeo(
   "website",
   locale,
   siteUrl,
-  `/${locale}/profile`
+  `/${locale}/profile`,
+  true,
+  {
+    alternates: buildLocaleAlternates(siteUrl, "/profile", locales),
+    jsonLd: [
+      profilePageSchema(pageUrl, locale, person),
+      breadcrumbSchema([
+        {
+          name: t(locale, "nav.home"),
+          url: new URL(`/${locale}`, siteUrl).toString(),
+        },
+        { name: t(locale, "nav.profile"), url: pageUrl },
+      ]),
+    ],
+  }
 )
 ---
 

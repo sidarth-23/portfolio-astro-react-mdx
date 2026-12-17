@@ -4,9 +4,17 @@ import Hero from "@/components/features/home/hero.astro"
 import TechMarquee from "@/components/features/home/tech-marquee.astro"
 import { locales, type Locale } from "@/i18n/config"
 import { t } from "@/i18n/ui"
-import { resolvePageSeo } from "@/lib/seo/resolve"
+import { buildLocaleAlternates, resolvePageSeo } from "@/lib/seo/resolve"
 import { getPageSeo } from "@/lib/seo/pages"
-import { getGlobalLink, homeCtaLinkIds } from "@/content/content"
+import { personSchema, websiteSchema } from "@/lib/seo/structured-data"
+import {
+  getGlobalLink,
+  globalLinks,
+  homeCtaLinkIds,
+  sidebarProfileContent,
+} from "@/content/content"
+import avatarImage from "@/assets/images/avatar.jpg"
+import { getImage } from "astro:assets"
 import { SITE_URL } from "astro:env/server"
 
 export async function getStaticPaths() {
@@ -18,6 +26,15 @@ const { locale } = Astro.params as { locale: Locale }
 const primaryLink = getGlobalLink(homeCtaLinkIds.primary)
 
 const siteUrl = SITE_URL
+const socialLinks = ["github", "linkedin"].map((id) =>
+  globalLinks.find((link) => link.id === id)!.href(locale)
+)
+const avatar = await getImage({
+  src: avatarImage,
+  width: 400,
+  height: 400,
+  format: "jpg",
+})
 const pageSeo = getPageSeo("home", locale)
 const seo = resolvePageSeo(
   pageSeo.title,
@@ -27,7 +44,20 @@ const seo = resolvePageSeo(
   locale,
   siteUrl,
   `/${locale}`,
-  false
+  false,
+  {
+    alternates: buildLocaleAlternates(siteUrl, "", locales),
+    jsonLd: [
+      personSchema({
+        siteUrl,
+        name: sidebarProfileContent.name,
+        jobTitle: sidebarProfileContent.title,
+        sameAs: socialLinks,
+        image: new URL(avatar.src, siteUrl).toString(),
+      }),
+      websiteSchema(siteUrl, locale),
+    ],
+  }
 )
 ---
 

@@ -14,11 +14,19 @@ import { filenameTransformer } from "./src/lib/codeblock/shiki"
 import { rehypeCodeBlocks } from "./src/lib/codeblock/rehype"
 import { remarkCodeGroup } from "./src/lib/codeblock/remark"
 
-const { SITE_URL: siteUrl } = loadEnv(process.env.NODE_ENV ?? "production", import.meta.dirname, "")
-if (!siteUrl) {
-  throw new Error("SITE_URL is required. Set it in .env or the process environment.")
-}
+const locales = ["en", "es", "fr"]
+const defaultLocale = "en"
 
+const { SITE_URL: siteUrl } = loadEnv(
+  process.env.NODE_ENV ?? "production",
+  import.meta.dirname,
+  ""
+)
+if (!siteUrl) {
+  throw new Error(
+    "SITE_URL is required. Set it in .env or the process environment."
+  )
+}
 
 function generateSearchIndex() {
   execFileSync("bun", ["scripts/generate-search-index.ts"], {
@@ -88,7 +96,22 @@ export default defineConfig({
       remarkPlugins: [remarkCodeGroup],
       rehypePlugins: [rehypeSlug, rehypeCodeBlocks],
     }),
-    sitemap(),
+    sitemap({
+      i18n: {
+        defaultLocale,
+        locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
+      },
+      // "/" is a per-visitor redirect and "/404" must never be indexed.
+      filter: (page) => {
+        const { pathname } = new URL(page)
+        return pathname !== "/" && !pathname.startsWith("/404")
+      },
+      // The blog listing is server-rendered (filters via query string), so the
+      // sitemap integration cannot discover it from the build output.
+      customPages: locales.map(
+        (locale) => `${siteUrl.replace(/\/+$/, "")}/${locale}/blog`
+      ),
+    }),
   ],
   markdown: {
     shikiConfig: {
@@ -96,14 +119,24 @@ export default defineConfig({
     },
   },
   site: siteUrl,
+  trailingSlash: "never",
+  build: {
+    // Emits en.html instead of en/index.html so Cloudflare serves /en directly;
+    // the default directory format makes every slash-less canonical a redirect.
+    format: "file",
+  },
   env: {
     schema: {
-      SITE_URL: envField.string({ context: "server", access: "public", url: true }),
+      SITE_URL: envField.string({
+        context: "server",
+        access: "public",
+        url: true,
+      }),
     },
   },
   i18n: {
-    locales: ["en", "es", "fr"],
-    defaultLocale: "en",
+    locales,
+    defaultLocale,
     routing: {
       prefixDefaultLocale: true,
     },
