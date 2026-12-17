@@ -7,7 +7,9 @@ import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
 import cloudflare from "@astrojs/cloudflare"
 import { execFileSync } from "node:child_process"
+import { readdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { loadEnv } from "vite"
 import rehypeSlug from "rehype-slug"
 import { filenameTransformer } from "./src/lib/codeblock/shiki"
@@ -97,7 +99,6 @@ export default defineConfig({
       rehypePlugins: [rehypeSlug, rehypeCodeBlocks],
     }),
     sitemap({
-      xslURL: "/sitemap.xsl",
       i18n: {
         defaultLocale,
         locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
@@ -113,6 +114,26 @@ export default defineConfig({
         (locale) => `${siteUrl.replace(/\/+$/, "")}/${locale}/blog`
       ),
     }),
+    {
+      name: "style-sitemaps",
+      hooks: {
+        // @astrojs/sitemap's xslURL hardcodes type="text/xsl", which Chrome no
+        // longer renders (XSLT removed); a CSS stylesheet still works everywhere.
+        "astro:build:done": async ({ dir }) => {
+          const root = fileURLToPath(dir)
+          const declaration = '<?xml version="1.0" encoding="UTF-8"?>'
+          const pi = '<?xml-stylesheet type="text/css" href="/sitemap.css"?>'
+          for (const file of await readdir(root)) {
+            if (!/^sitemap.*\.xml$/.test(file)) continue
+            const xml = await readFile(path.join(root, file), "utf8")
+            await writeFile(
+              path.join(root, file),
+              xml.replace(declaration, declaration + pi)
+            )
+          }
+        },
+      },
+    },
   ],
   markdown: {
     shikiConfig: {

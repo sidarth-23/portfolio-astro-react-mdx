@@ -1,0 +1,89 @@
+@namespace xhtml url(http://www.w3.org/1999/xhtml);
+
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --fg: #18181b;
+  --muted: #71717a;
+  --border: #e4e4e7;
+  --chip: #eef2ff;
+  --accent: #4f46e5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #09090b;
+    --fg: #fafafa;
+    --muted: #a1a1aa;
+    --border: #27272a;
+    --chip: #1e1b4b;
+    --accent: #a5b4fc;
+  }
+}
+
+urlset,
+sitemapindex {
+  display: block;
+  counter-reset: row;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+urlset::before,
+sitemapindex::before {
+  display: block;
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  content: "Sitemap";
+}
+
+url,
+sitemap {
+  display: block;
+  counter-increment: row;
+  padding: 0.65rem 1rem 0.65rem 3.25rem;
+  border: 1px solid var(--border);
+  border-top-width: 0;
+  position: relative;
+}
+url:first-of-type,
+sitemap:first-of-type {
+  border-top-width: 1px;
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+url:last-of-type,
+sitemap:last-of-type {
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+url::before,
+sitemap::before {
+  position: absolute;
+  left: 1rem;
+  color: var(--muted);
+  content: counter(row);
+}
+
+loc {
+  display: block;
+  color: var(--accent);
+  word-break: break-all;
+}
+
+xhtml|link {
+  display: inline-block;
+  margin: 0.25rem 0.25rem 0 0;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+xhtml|link::before {
+  content: attr(hreflang);
+}
